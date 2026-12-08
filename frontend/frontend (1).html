@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11110f">
+  <title>SideQuest — Games worth sharing</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --bg: #11110f;
+      --panel: #191916;
+      --panel-light: #22221e;
+      --line: #30302a;
+      --text: #f3f0e8;
+      --muted: #9c9b91;
+      --lime: #d3ff6b;
+      --orange: #ff916b;
+      --radius: 18px;
+      font-family: "DM Sans", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: var(--bg); }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .shell { max-width: 1240px; width: calc(100% - 64px); margin: 0 auto; }
+
+    header {
+      height: 76px;
+      border-bottom: 1px solid #ffffff0d;
+      display: flex;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #11110feF;
+      backdrop-filter: blur(16px);
+    }
+    .topbar { display: flex; align-items: center; gap: 42px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font: 700 22px "Space Grotesk", sans-serif; letter-spacing: -1px; white-space: nowrap; }
+    .brand-mark { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #14150d; background: var(--lime); font-size: 19px; transform: rotate(-7deg); }
+    nav { display: flex; gap: 28px; color: var(--muted); font-size: 13px; font-weight: 600; }
+    nav a { transition: color .18s ease; }
+    nav a:hover, nav a.active { color: var(--text); }
+    .header-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+    .search { position: relative; }
+    .search input { width: 220px; padding: 10px 12px 10px 36px; border: 1px solid var(--line); border-radius: 10px; background: #191916; color: var(--text); outline: none; }
+    .search input:focus, input:focus, textarea:focus, select:focus { border-color: #9dbd50; }
+    .search-icon { position: absolute; left: 12px; top: 8px; color: var(--muted); font-size: 16px; pointer-events: none; }
+    .button { border: 0; border-radius: 10px; padding: 11px 17px; color: #15160f; background: var(--lime); font-size: 13px; font-weight: 800; transition: transform .18s ease, background .18s ease; }
+    .button:hover { transform: translateY(-1px); background: #e0ff9a; }
+    .button.ghost { border: 1px solid var(--line); background: transparent; color: var(--text); }
+    .button.ghost:hover { background: var(--panel-light); }
+    .button.small { padding: 9px 13px; }
+    .avatar { width: 34px; height: 34px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #1b1b15; background: var(--orange); font-weight: 800; }
+
+    main { padding: 36px 0 78px; }
+    .hero {
+      min-height: 340px;
+      padding: 48px 56px;
+      border: 1px solid #ffffff0b;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+      background: radial-gradient(ellipse at 82% 55%, #475032 0%, transparent 36%), linear-gradient(112deg, #24251e 0%, #1b1c16 55%, #24291c 100%);
+    }
+    .hero::after { content: ""; position: absolute; width: 310px; height: 310px; right: 12%; top: 50%; transform: translateY(-50%) rotate(9deg); border: 1px solid #d3ff6b24; border-radius: 52px; box-shadow: 0 0 0 24px #d3ff6b08, 0 0 0 48px #d3ff6b05; }
+    .hero-copy { position: relative; z-index: 1; max-width: 560px; }
+    .eyebrow { color: var(--lime); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.8px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin: 15px 0 14px; font: 600 clamp(38px, 5vw, 58px)/1.04 "Space Grotesk", sans-serif; letter-spacing: -2.7px; }
+    .hero p { color: #bebeb1; max-width: 425px; font-size: 15px; line-height: 1.7; margin-bottom: 24px; }
+    .hero-actions { display: flex; align-items: center; gap: 18px; }
+    .text-link { color: var(--text); font-size: 13px; font-weight: 700; }
+    .text-link span { color: var(--lime); margin-left: 5px; }
+    .hero-stats { position: absolute; right: 45px; bottom: 36px; z-index: 1; display: flex; gap: 25px; }
+    .stat strong { display: block; font: 700 20px "Space Grotesk", sans-serif; }
+    .stat span { color: var(--muted); font-size: 11px; }
+
+    .section-heading { display: flex; align-items: end; justify-content: space-between; margin: 50px 0 20px; }
+    .section-heading h2 { margin: 0; font: 600 25px "Space Grotesk", sans-serif; letter-spacing: -.8px; }
+    .section-heading p { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter { border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px; color: var(--muted); background: transparent; font-size: 11px; font-weight: 700; }
+    .filter.active, .filter:hover { border-color: var(--lime); color: var(--lime); background: #d3ff6b0c; }
+    .game-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .game-card { border: 1px solid #ffffff0d; border-radius: var(--radius); background: var(--panel); overflow: hidden; transition: transform .2s ease, border-color .2s ease; }
+    .game-card:hover { transform: translateY(-4px); border-color: #d3ff6b50; }
+    .cover { height: 184px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; isolation: isolate; }
+    .cover::before, .cover::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; }
+    .cover::before { width: 190px; height: 190px; border: 1px solid #ffffff20; }
+    .cover::after { width: 140px; height: 140px; border: 1px solid #ffffff30; }
+    .cover-symbol { font-size: 64px; filter: drop-shadow(0 10px 18px #0007); transform: rotate(-8deg); }
+    .cover-1 { background: linear-gradient(135deg, #41306c, #bf685d); }
+    .cover-2 { background: linear-gradient(135deg, #163846, #4b927e); }
+    .cover-3 { background: linear-gradient(135deg, #80643b, #d9975e); }
+    .cover-4 { background: linear-gradient(135deg, #294c4f, #a5b56d); }
+    .cover-5 { background: linear-gradient(135deg, #292750, #626cc3); }
+    .cover-6 { background: linear-gradient(135deg, #7d3540, #e58b65); }
+    .cover-7 { background: linear-gradient(135deg, #275341, #8cb271); }
+    .cover-8 { background: linear-gradient(135deg, #33363c, #89969b); }
+    .platform { position: absolute; top: 12px; left: 12px; padding: 5px 8px; border: 1px solid #ffffff26; border-radius: 6px; color: #fff; background: #1118; font-size: 9px; font-weight: 800; letter-spacing: .5px; }
+    .availability { position: absolute; right: 12px; top: 12px; padding: 5px 8px; border-radius: 6px; color: var(--lime); background: #161a12d9; font-size: 9px; font-weight: 800; }
+    .game-info { padding: 15px; }
+    .game-title-line { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
+    .game-title-line h3 { margin: 0; font: 600 15px "Space Grotesk", sans-serif; }
+    .rating { color: #f6cc73; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .game-meta { margin: 6px 0 15px; color: var(--muted); font-size: 11px; }
+    .game-bottom { display: flex; align-items: center; justify-content: space-between; }
+    .owner { display: flex; align-items: center; gap: 7px; color: #c4c2b9; font-size: 10px; }
+    .owner-dot { width: 21px; height: 21px; display: grid; place-items: center; border-radius: 50%; background: #444737; color: var(--lime); font-size: 9px; font-weight: 800; }
+    .borrow-button { padding: 8px 11px; border: 1px solid #42433a; border-radius: 8px; color: var(--text); background: transparent; font-size: 10px; font-weight: 800; }
+    .borrow-button:hover { border-color: var(--lime); color: var(--lime); }
+    .borrow-button:disabled { cursor: not-allowed; opacity: .5; }
+
+    .lower-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; margin-top: 54px; }
+    .panel { padding: 23px; border: 1px solid #ffffff0d; border-radius: var(--radius); background: var(--panel); }
+    .panel-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 19px; }
+    .panel-heading h2 { margin: 0; font: 600 19px "Space Grotesk", sans-serif; }
+    .panel-heading a { color: var(--lime); font-size: 11px; font-weight: 700; }
+    .review { padding: 16px 0; border-top: 1px solid var(--line); }
+    .review:first-of-type { border-top: 0; padding-top: 0; }
+    .review-top { display: flex; align-items: center; gap: 10px; }
+    .review-avatar { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: #1c2112; background: #d3ff6b; font-size: 11px; font-weight: 800; }
+    .reviewer { font-size: 12px; font-weight: 700; }
+    .review-game { color: var(--muted); font-size: 10px; margin-top: 3px; }
+    .review-rating { margin-left: auto; color: #f6cc73; font-size: 11px; }
+    .review-text { margin: 11px 0 0 42px; color: #c2c0b8; font-size: 12px; line-height: 1.65; }
+    .request-list { display: grid; gap: 10px; }
+    .request { padding: 12px; display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 12px; }
+    .request-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: #30322a; font-size: 20px; }
+    .request-title { font-size: 12px; font-weight: 700; }
+    .request-sub { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .status { margin-left: auto; padding: 5px 8px; border-radius: 6px; color: #f6cc73; background: #f6cc7314; font-size: 9px; font-weight: 800; }
+    .status.approved { color: var(--lime); background: #d3ff6b14; }
+    .listing-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .listing-row:first-of-type { border-top: 0; padding-top: 0; }
+    .listing-kind { margin-left: auto; color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .inquiry-note { margin: 0 0 12px 52px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .remove-listing { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); background: transparent; font-size: 10px; font-weight: 700; }
+    .remove-listing:hover { border-color: var(--orange); color: var(--orange); }
+    .empty-state { padding: 20px 10px; color: var(--muted); font-size: 12px; text-align: center; }
+    footer { padding: 23px 0; border-top: 1px solid #ffffff0d; color: var(--muted); font-size: 11px; }
+    .footer-row { display: flex; justify-content: space-between; gap: 20px; }
+    .notice { margin-top: 20px; padding: 12px 15px; border: 1px solid #d3ff6b24; border-radius: 10px; color: #bcbea9; background: #d3ff6b08; font-size: 11px; line-height: 1.6; }
+
+    dialog { width: min(440px, calc(100% - 32px)); padding: 0; border: 1px solid #414139; border-radius: 18px; color: var(--text); background: #1b1b17; box-shadow: 0 24px 80px #0009; }
+    dialog::backdrop { background: #080807c9; backdrop-filter: blur(4px); }
+    .modal { padding: 27px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: start; margin-bottom: 20px; }
+    .modal-head h2 { margin: 0; font: 600 22px "Space Grotesk", sans-serif; }
+    .modal-head p { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+    .close { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); background: transparent; font-size: 18px; }
+    .form-field { margin: 13px 0; }
+    .form-field label { display: block; margin-bottom: 7px; color: #d8d6cc; font-size: 11px; font-weight: 700; }
+    .form-field input, .form-field textarea, .form-field select { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; outline: 0; color: var(--text); background: #12120f; font-size: 12px; }
+    .form-field textarea { min-height: 96px; resize: vertical; }
+    .form-field select option { background: #12120f; }
+    .form-error { min-height: 16px; margin: 5px 0 10px; color: #ff9a83; font-size: 11px; }
+    .form-submit { width: 100%; margin-top: 4px; }
+    .switch-auth { margin: 16px 0 0; color: var(--muted); font-size: 11px; text-align: center; }
+    .switch-auth button { padding: 0; border: 0; color: var(--lime); background: none; font-size: inherit; font-weight: 700; }
+    .toast { position: fixed; z-index: 10; right: 24px; bottom: 24px; max-width: calc(100vw - 48px); padding: 13px 17px; border: 1px solid #d3ff6b40; border-radius: 10px; color: var(--text); background: #22251b; box-shadow: 0 12px 34px #0007; font-size: 12px; animation: rise .2s ease both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 950px) {
+      .shell { width: calc(100% - 40px); }
+      .topbar { gap: 25px; }
+      nav { gap: 16px; }
+      .search input { width: 170px; }
+      .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cover { height: 200px; }
+      .hero-stats { right: 30px; gap: 15px; }
+    }
+    @media (max-width: 650px) {
+      .shell { width: calc(100% - 32px); }
+      header { height: auto; min-height: 68px; }
+      .topbar { min-height: 68px; flex-wrap: wrap; gap: 0; }
+      .brand { font-size: 20px; }
+      nav { order: 3; width: 100%; padding: 0 0 13px; gap: 22px; }
+      .header-right { gap: 8px; }
+      .search { display: none; }
+      .button.list-game { padding: 8px 10px; font-size: 11px; }
+      .hero { min-height: 380px; padding: 32px 25px; align-items: start; }
+      .hero::after { right: -100px; top: 75%; }
+      .hero-copy { max-width: 100%; }
+      h1 { font-size: 43px; }
+      .hero p { max-width: 340px; font-size: 13px; }
+      .hero-stats { right: 21px; bottom: 19px; gap: 16px; }
+      .stat strong { font-size: 16px; }
+      .stat span { font-size: 9px; }
+      .section-heading { align-items: start; flex-direction: column; gap: 15px; margin-top: 39px; }
+      .filters { gap: 6px; }
+      .filter { padding: 7px 10px; }
+      .game-grid { gap: 10px; }
+      .cover { height: 140px; }
+      .cover-symbol { font-size: 48px; }
+      .game-info { padding: 11px; }
+      .game-title-line { flex-direction: column; gap: 4px; }
+      .game-title-line h3 { font-size: 13px; }
+      .game-meta { margin: 6px 0 12px; font-size: 10px; }
+      .owner { font-size: 9px; }
+      .owner-dot { width: 18px; height: 18px; }
+      .borrow-button { padding: 7px 8px; font-size: 9px; }
+      .lower-grid { grid-template-columns: 1fr; margin-top: 40px; }
+      .panel { padding: 18px; }
+      .footer-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell topbar">
+      <a class="brand" href="#" aria-label="SideQuest home"><span class="brand-mark">↗</span> sidequest</a>
+      <nav aria-label="Main navigation">
+        <a class="active" href="#games">Explore</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#requests">My requests</a>
+      </nav>
+      <div class="header-right">
+        <label class="search"><span class="search-icon" aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Find a game..." aria-label="Search games"></label>
+        <button class="button small list-game" id="listGameButton" type="button" hidden>+ List a game</button>
+        <button class="button small" id="authButton" type="button">Log in</button>
+        <button class="avatar" id="accountButton" type="button" aria-label="Account" hidden></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <span class="eyebrow">Your next favorite is closer</span>
+        <h1 id="heroTitle">Good games.<br>Better shared.</h1>
+        <p>Borrow a game from someone nearby, leave a review, and pass the fun along. Your next great story is already on a shelf.</p>
+        <div class="hero-actions">
+          <a class="button" href="#games">Find your next game <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="#howItWorks">How it works <span>→</span></a>
+        </div>
+      </div>
+      <div class="hero-stats" aria-label="Community stats">
+        <div class="stat"><strong>2.4k+</strong><span>games shared</span></div>
+        <div class="stat"><strong>860</strong><span>happy players</span></div>
+        <div class="stat"><strong>4.9</strong><span>community rating</span></div>
+      </div>
+    </section>
+
+    <section id="games" aria-labelledby="gamesTitle">
+      <div class="section-heading">
+        <div><h2 id="gamesTitle">Find your next quest</h2><p>Hand-picked favorites from players in your community.</p></div>
+        <div class="filters" role="group" aria-label="Filter games by platform">
+          <button class="filter active" data-filter="All games" type="button">All games</button>
+          <button class="filter" data-filter="PlayStation" type="button">PlayStation</button>
+          <button class="filter" data-filter="Nintendo Switch" type="button">Switch</button>
+          <button class="filter" data-filter="Xbox" type="button">Xbox</button>
+          <button class="filter" data-filter="PC" type="button">PC</button>
+        </div>
+      </div>
+      <div class="game-grid" id="gameGrid" aria-live="polite"></div>
+    </section>
+
+
+<section id="myCollection" aria-labelledby="collectionTitle">
+  <div class="section-heading">
+    <div>
+      <h2 id="collectionTitle">My Game Collection</h2>
+      <p>Keep track of the games in your library.</p>
+    </div>
+  </div>
+
+  <div class="filters" role="group" aria-label="Filter my collection">
+    <button class="filter active" data-collection-filter="All" type="button">All</button>
+    <button class="filter" data-collection-filter="Owned" type="button">Owned</button>
+    <button class="filter" data-collection-filter="Played" type="button">Played</button>
+    <button class="filter" data-collection-filter="Wanted" type="button">Wanted</button>
+  </div>
+
+  <div id="collectionGrid" class="game-grid" aria-live="polite">
+    <p>Log in to view your game collection.</p>
+  </div>
+</section>
+
+
+    <section class="panel" id="myListingsPanel" style="margin-top: 24px" hidden>
+      <div class="panel-heading"><h2>Your game listings</h2><span class="eyebrow" id="listingCount">0 listings</span></div>
+      <div id="myListings"></div>
+    </section>
+
+    <section class="lower-grid">
+      <div class="panel" id="reviews">
+        <div class="panel-heading"><h2>Latest reviews</h2><a href="#writeReview" id="writeReviewLink">Write a review ↗</a></div>
+        <div id="reviewList"></div>
+      </div>
+      <div class="panel" id="requests">
+        <div class="panel-heading"><h2>Your requests</h2><span class="eyebrow" id="requestCount">0 requests</span></div>
+        <div class="request-list" id="requestList"></div>
+        <div class="empty-state" id="requestEmpty">Log in to keep track of borrow requests and purchase inquiries.</div>
+      </div>
+    </section>
+
+    <section class="notice" id="howItWorks">
+      SideQuest is a front-end demo with no secure server-side authentication. Do not use a real password: demo account details, listings, reviews, and requests are saved in this browser only. Sale inquiries do not process payments. Meet locally and agree on safe handoff details before sharing a game.
+    </section>
+  </main>
+  <footer>
+    <div class="shell footer-row"><span>© 2026 SideQuest · Made for players, by players.</span><span>Share the game. Keep the good times going.</span></div>
+  </footer>
+
+  <dialog id="authDialog" aria-labelledby="authTitle">
+    <form class="modal" id="authForm">
+      <div class="modal-head">
+        <div><h2 id="authTitle">Welcome back</h2><p id="authDescription">Log in to manage your games and requests.</p></div>
+        <button class="close" type="button" data-close aria-label="Close">×</button>
+      </div>
+      <div class="form-field" id="nameField" hidden><label for="authName">Your name</label><input id="authName" name="name" autocomplete="name" maxlength="40"></div>
+      <div class="form-field"><label for="authEmail">Email address</label><input id="authEmail" name="email" type="email" autocomplete="email" maxlength="120" required></div>
+      <div class="form-field"><label for="authPassword">Password</label><input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="6" required></div>
+      <div class="form-error" id="authError" role="alert"></div>
+      <button class="button form-submit" id="authSubmit" type="submit">Log in</button>
+      <p class="switch-auth" id="authSwitch">New to SideQuest? <button type="button" id="toggleAuth">Create an account</button></p>
+    </form>
+  </dialog>
+
+  <dialog id="reviewDialog" aria-labelledby="reviewTitle">
+    <form class="modal" id="reviewForm">
+      <div class="modal-head">
+        <div><h2 id="reviewTitle">Share your review</h2><p>Help another player find their next favorite.</p></div>
+        <button class="close" type="button" data-close aria-label="Close">×</button>
+      </div>
+      <div class="form-field"><label for="reviewGame">Game</label><select id="reviewGame" required></select></div>
+      <div class="form-field"><label for="reviewRating">Your rating</label><select id="reviewRating" required><option value="5">★★★★★ — Loved it</option><option value="4">★★★★☆ — Really enjoyed it</option><option value="3">★★★☆☆ — It was good</option><option value="2">★★☆☆☆ — Not for me</option><option value="1">★☆☆☆☆ — Disappointing</option></select></div>
+      <div class="form-field"><label for="reviewText">Your review</label><textarea id="reviewText" maxlength="400" placeholder="What should other players know?" required></textarea></div>
+      <div class="form-error" id="reviewError" role="alert"></div>
+      <button class="button form-submit" type="submit">Post review</button>
+    </form>
+  </dialog>
+
+  <dialog id="listingDialog" aria-labelledby="listingTitle">
+    <form class="modal" id="listingForm">
+      <div class="modal-head">
+        <div><h2 id="listingTitle">List a game</h2><p>Share a game you own with the SideQuest community.</p></div>
+        <button class="close" type="button" data-close aria-label="Close">×</button>
+      </div>
+      <div class="form-field"><label for="listingName">Game title</label><input id="listingName" maxlength="60" placeholder="e.g. Mario Kart 8 Deluxe" required></div>
+      <div class="form-field"><label for="listingPlatform">Platform</label><select id="listingPlatform" required><option value="Nintendo Switch">Nintendo Switch</option><option value="PlayStation">PlayStation</option><option value="Xbox">Xbox</option><option value="PC">PC</option></select></div>
+      <div class="form-field"><label for="listingType">How would you like to share it?</label><select id="listingType" required><option value="borrow">Available to borrow</option><option value="sale">For sale</option></select></div>
+      <div class="form-field" id="priceField" hidden><label for="listingPrice">Price (USD)</label><input id="listingPrice" type="number" min="1" max="9999" step="0.01" placeholder="25.00"></div>
+      <div class="form-field"><label for="listingGenre">Short description</label><input id="listingGenre" maxlength="60" placeholder="Genre or a few details (optional)"></div>
+      <div class="form-error" id="listingError" role="alert"></div>
+      <button class="button form-submit" type="submit">Publish listing</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script>
+    const games = [
+      { id: "hollow-knight", title: "Hollow Knight", platform: "Nintendo Switch", genre: "Metroidvania · 30+ hrs", icon: "🪲", cover: 1, rating: "4.9", owner: "Maya", initials: "M" },
+      { id: "spiritfarer", title: "Spiritfarer", platform: "PlayStation", genre: "Adventure · 25+ hrs", icon: "⛵", cover: 2, rating: "4.8", owner: "Jordan", initials: "J" },
+      { id: "stardew-valley", title: "Stardew Valley", platform: "PC", genre: "Cozy sim · 50+ hrs", icon: "🌻", cover: 3, rating: "5.0", owner: "Alex", initials: "A" },
+      { id: "zelda", title: "Zelda: BOTW", platform: "Nintendo Switch", genre: "Open world · 60+ hrs", icon: "🗡️", cover: 4, rating: "4.9", owner: "Sam", initials: "S" },
+      { id: "journey", title: "Journey", platform: "PlayStation", genre: "Adventure · 3 hrs", icon: "🏜️", cover: 5, rating: "4.7", owner: "Riley", initials: "R" },
+      { id: "cult-of-the-lamb", title: "Cult of the Lamb", platform: "Xbox", genre: "Action roguelike · 20 hrs", icon: "🐑", cover: 6, rating: "4.8", owner: "Casey", initials: "C" },
+      { id: "unpacking", title: "Unpacking", platform: "PC", genre: "Puzzle · 4 hrs", icon: "📦", cover: 7, rating: "4.6", owner: "Morgan", initials: "M" },
+      { id: "sea-of-stars", title: "Sea of Stars", platform: "Xbox", genre: "RPG · 30+ hrs", icon: "🌙", cover: 8, rating: "4.8", owner: "Jamie", initials: "J" }
+    ];
+    const starterReviews = [
+      { gameId: "hollow-knight", name: "Taylor", rating: 5, text: "One of those games that stays with you. The world is beautiful, the soundtrack is perfect, and every new area feels like a discovery." },
+      { gameId: "spiritfarer", name: "Chris", rating: 5, text: "A gentle, thoughtful game about saying goodbye. I went in for the cozy boat-building and came away thinking about it for days." },
+      { gameId: "stardew-valley", name: "Avery", rating: 5, text: "Borrowed this for a weekend and ended up with a new favorite. Relaxing, endlessly charming, and surprisingly hard to put down." }
+    ];
+    const storageKeys = { users: "sidequest.users.v1", current: "sidequest.currentUser.v1", requests: "sidequest.requests.v1", reviews: "sidequest.reviews.v1", listings: "sidequest.listings.v1" };
+    const $ = (selector) => document.querySelector(selector);
+    let authMode = "login";
+    let activeFilter = "All games";
+    let toastTimer;
+
+    function readStorage(key, fallback) {
+      try {
+        const value = localStorage.getItem(key);
+        return value ? JSON.parse(value) : fallback;
+      } catch (error) {
+        console.error(`Unable to read ${key} from local storage.`, error);
+        showToast("Your browser storage could not be read.");
+        return fallback;
+      }
+    }
+
+    function writeStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch (error) {
+        console.error(`Unable to save ${key} to local storage.`, error);
+        showToast("Unable to save your changes in this browser.");
+        return false;
+      }
+    }
+
+    function currentUser() {
+      const email = readStorage(storageKeys.current, "");
+      return readStorage(storageKeys.users, []).find((user) => user.email === email) || null;
+    }
+
+    function showToast(message) {
+      const toast = $("#toast");
+      toast.textContent = message;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 3000);
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+    }
+
+    function allGames() {
+      return [...games, ...readStorage(storageKeys.listings, [])];
+    }
+
+    function renderGames() {
+      const query = $("#searchInput").value.trim().toLocaleLowerCase();
+      const visible = allGames().filter((game) =>
+        (activeFilter === "All games" || game.platform === activeFilter) &&
+        `${game.title} ${game.platform} ${game.genre}`.toLocaleLowerCase().includes(query)
+      );
+      $("#gameGrid").innerHTML = visible.length ? visible.map((game) => `
+        <article class="game-card">
+          <div class="cover cover-${game.cover}">
+            <span class="platform">${escapeHTML(game.platform)}</span><span class="availability">${game.listingType === "sale" ? `FOR SALE · $${Number(game.price).toFixed(2)}` : "AVAILABLE TO BORROW"}</span>
+            <span class="cover-symbol" aria-hidden="true">${game.icon}</span>
+          </div>
+          <div class="game-info">
+            <div class="game-title-line"><h3>${escapeHTML(game.title)}</h3><span class="rating">${game.rating === "New" ? "NEW LISTING" : `★ ${game.rating}`}</span></div>
+            <p class="game-meta">${escapeHTML(game.genre)}</p>
+            <div class="game-bottom"><span class="owner"><span class="owner-dot">${game.initials}</span> ${escapeHTML(game.owner)}'s copy</span>
+            ${game.ownerEmail === currentUser()?.email ? '<span class="owner">Your listing</span>' : `<button class="borrow-button" type="button" data-request="${game.id}">${game.listingType === "sale" ? "Ask to buy ↗" : "Request ↗"}</button>`}</div>
+          </div>
+        </article>`).join("") : '<div class="empty-state">No games match that search. Try another title or platform.</div>';
+    }
+
+    function allReviews() {
+      const saved = readStorage(storageKeys.reviews, []);
+      return [...saved, ...starterReviews];
+    }
+
+    function renderReviews() {
+      const reviews = allReviews().slice(0, 4);
+      $("#reviewList").innerHTML = reviews.map((review) => {
+        const game = allGames().find((item) => item.id === review.gameId);
+        if (!game) return "";
+        const name = escapeHTML(review.name);
+        return `<article class="review">
+          <div class="review-top"><span class="review-avatar">${name.charAt(0).toUpperCase()}</span>
+          <div><div class="reviewer">${name}</div><div class="review-game">on ${escapeHTML(game.title)}</div></div>
+          <span class="review-rating" aria-label="${review.rating} out of 5 stars">${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}</span></div>
+          <p class="review-text">${escapeHTML(review.text)}</p>
+        </article>`;
+      }).join("");
+    }
+
+    function renderRequests() {
+      const user = currentUser();
+      const requests = user ? readStorage(storageKeys.requests, []).filter((request) => request.email === user.email) : [];
+      $("#requestCount").textContent = `${requests.length} ${requests.length === 1 ? "request" : "requests"}`;
+      $("#requestEmpty").hidden = requests.length > 0;
+      $("#requestList").innerHTML = requests.map((request) => {
+        const game = allGames().find((item) => item.id === request.gameId);
+        if (!game) return "";
+        return `<div class="request"><div class="request-icon" aria-hidden="true">${game.icon}</div>
+          <div><div class="request-title">${escapeHTML(game.title)}</div><div class="request-sub">${request.type === "sale" ? "Purchase inquiry" : "Borrow request"} · ${new Date(request.createdAt).toLocaleDateString()}</div></div>
+          <span class="status">${request.type === "sale" ? "Inquiry sent" : "Pending"}</span></div>`;
+      }).join("");
+    }
+
+    function renderMyListings() {
+      const user = currentUser();
+      const myListings = user ? readStorage(storageKeys.listings, []).filter((listing) => listing.ownerEmail === user.email) : [];
+      const allRequests = readStorage(storageKeys.requests, []);
+      $("#myListingsPanel").hidden = !user;
+      $("#listingCount").textContent = `${myListings.length} ${myListings.length === 1 ? "listing" : "listings"}`;
+      $("#myListings").innerHTML = myListings.length ? myListings.map((game) => `
+        ${(() => {
+          const inquiries = allRequests.filter((request) => request.gameId === game.id);
+          return `<div class="listing-row">
+            <div class="request-icon" aria-hidden="true">${game.icon}</div>
+            <div><div class="request-title">${escapeHTML(game.title)}</div><div class="request-sub">${escapeHTML(game.platform)} · ${game.listingType === "sale" ? `$${Number(game.price).toFixed(2)} · For sale` : "Available to borrow"}</div></div>
+            ${inquiries.length ? `<span class="listing-kind">${inquiries.length} ${inquiries.length === 1 ? "inquiry" : "inquiries"}</span>` : ""}
+            <button class="remove-listing" type="button" data-remove-listing="${game.id}">Remove</button>
+          </div>
+          ${inquiries.map((request) => `<p class="inquiry-note">${request.type === "sale" ? "Purchase inquiry" : "Borrow request"} from ${escapeHTML(request.requesterName || "a player")} · <a href="mailto:${encodeURIComponent(request.email)}">${escapeHTML(request.email)}</a></p>`).join("")}`;
+        })()}`).join("") : '<div class="empty-state">You haven’t listed any games yet. Add one to share or sell it.</div>';
+    }
+
+    function renderAuth() {
+      const user = currentUser();
+      $("#authButton").hidden = Boolean(user);
+      $("#accountButton").hidden = !user;
+      $("#listGameButton").hidden = !user;
+      $("#accountButton").textContent = user ? user.name.trim().charAt(0).toUpperCase() : "";
+      $("#accountButton").title = user ? `${user.name} — log out` : "Account";
+      renderRequests();
+      renderMyListings();
+      renderGames();
+    }
+
+    function openAuth(mode = "login") {
+      authMode = mode;
+      $("#authTitle").textContent = mode === "signup" ? "Join the community" : "Welcome back";
+      $("#authDescription").textContent = mode === "signup" ? "Create an account to start sharing games." : "Log in to manage your games and requests.";
+      $("#nameField").hidden = mode !== "signup";
+      $("#authName").required = mode === "signup";
+      $("#authPassword").autocomplete = mode === "signup" ? "new-password" : "current-password";
+      $("#authSubmit").textContent = mode === "signup" ? "Create account" : "Log in";
+      $("#authSwitch").innerHTML = mode === "signup"
+        ? 'Already a member? <button type="button" id="toggleAuth">Log in</button>'
+        : 'New to SideQuest? <button type="button" id="toggleAuth">Create an account</button>';
+      $("#authError").textContent = "";
+      $("#authDialog").showModal();
+      $("#authEmail").focus();
+    }
+
+    function startReview() {
+      const user = currentUser();
+      if (!user) {
+        showToast("Log in first to write a review.");
+        openAuth();
+        return;
+      }
+      $("#reviewGame").innerHTML = allGames().map((game) => `<option value="${game.id}">${escapeHTML(game.title)}</option>`).join("");
+      $("#reviewError").textContent = "";
+      $("#reviewDialog").showModal();
+    }
+
+    function startListing() {
+      if (!currentUser()) {
+        showToast("Log in first to list a game you own.");
+        openAuth();
+        return;
+      }
+      $("#listingError").textContent = "";
+      $("#listingForm").reset();
+      $("#priceField").hidden = true;
+      $("#listingPrice").required = false;
+      $("#listingDialog").showModal();
+    }
+
+    $("#authButton").addEventListener("click", () => openAuth());
+    $("#listGameButton").addEventListener("click", startListing);
+    $("#accountButton").addEventListener("click", () => {
+      const user = currentUser();
+      if (!user) return;
+      if (confirm(`Log out of SideQuest, ${user.name}?`)) {
+        localStorage.removeItem(storageKeys.current);
+        renderAuth();
+        showToast("You have logged out.");
+      }
+    });
+    document.addEventListener("click", (event) => {
+      const toggle = event.target.closest("#toggleAuth");
+      if (toggle) openAuth(authMode === "signup" ? "login" : "signup");
+      const close = event.target.closest("[data-close]");
+      if (close) close.closest("dialog").close();
+      const requestButton = event.target.closest("[data-request]");
+      if (requestButton) {
+        const user = currentUser();
+        if (!user) {
+          showToast("Log in to contact the game owner.");
+          openAuth();
+          return;
+        }
+        const existing = readStorage(storageKeys.requests, []);
+        const gameId = requestButton.dataset.request;
+        const game = allGames().find((item) => item.id === gameId);
+        if (!game || game.ownerEmail === user.email) return;
+        if (existing.some((request) => request.email === user.email && request.gameId === gameId)) {
+          showToast("You already sent a request for this game.");
+          return;
+        }
+        const type = game.listingType === "sale" ? "sale" : "borrow";
+        if (writeStorage(storageKeys.requests, [...existing, { email: user.email, requesterName: user.name, gameId, type, createdAt: new Date().toISOString() }])) {
+          renderRequests();
+          renderMyListings();
+          showToast(type === "sale" ? "Purchase inquiry added to your requests." : "Borrow request added to your list.");
+        }
+      }
+      const removeButton = event.target.closest("[data-remove-listing]");
+      if (removeButton) {
+        const user = currentUser();
+        const listingId = removeButton.dataset.removeListing;
+        const listings = readStorage(storageKeys.listings, []);
+        const listing = listings.find((item) => item.id === listingId && item.ownerEmail === user?.email);
+        if (!listing || !confirm(`Remove "${listing.title}" from the catalogue?`)) return;
+        if (writeStorage(storageKeys.listings, listings.filter((item) => item.id !== listingId))) {
+          renderMyListings();
+          renderGames();
+          renderReviews();
+          showToast("Your game listing has been removed.");
+        }
+      }
+    });
+
+    $("#authForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const email = $("#authEmail").value.trim().toLocaleLowerCase();
+      const password = $("#authPassword").value;
+      const users = readStorage(storageKeys.users, []);
+      let user;
+      if (authMode === "signup") {
+        const name = $("#authName").value.trim();
+        if (users.some((item) => item.email === email)) {
+          $("#authError").textContent = "An account with that email already exists. Try logging in.";
+          return;
+        }
+        user = { name, email, password };
+        if (!writeStorage(storageKeys.users, [...users, user])) return;
+      } else {
+        user = users.find((item) => item.email === email && item.password === password);
+        if (!user) {
+          $("#authError").textContent = "That email and password combination was not found.";
+          return;
+        }
+      }
+      if (!writeStorage(storageKeys.current, user.email)) return;
+      $("#authDialog").close();
+      $("#authForm").reset();
+      renderAuth();
+      showToast(`Welcome${authMode === "signup" ? " to SideQuest" : " back"}, ${user.name}!`);
+    });
+
+    $("#reviewForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const user = currentUser();
+      if (!user) {
+        $("#reviewError").textContent = "Please log in before posting a review.";
+        return;
+      }
+      const reviews = readStorage(storageKeys.reviews, []);
+      const review = {
+        gameId: $("#reviewGame").value,
+        rating: Number($("#reviewRating").value),
+        text: $("#reviewText").value.trim(),
+        name: user.name
+      };
+      if (!review.text) {
+        $("#reviewError").textContent = "Please write a few words about the game.";
+        return;
+      }
+      if (writeStorage(storageKeys.reviews, [review, ...reviews])) {
+        $("#reviewDialog").close();
+        $("#reviewForm").reset();
+        renderReviews();
+        showToast("Your review has been posted.");
+      }
+    });
+
+    $("#listingType").addEventListener("change", () => {
+      const forSale = $("#listingType").value === "sale";
+      $("#priceField").hidden = !forSale;
+      $("#listingPrice").required = forSale;
+    });
+
+    $("#listingForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const user = currentUser();
+      if (!user) {
+        $("#listingError").textContent = "Please log in before publishing a listing.";
+        return;
+      }
+      const title = $("#listingName").value.trim();
+      const listingType = $("#listingType").value;
+      const price = listingType === "sale" ? Number($("#listingPrice").value) : null;
+      if (!title || (listingType === "sale" && (!Number.isFinite(price) || price <= 0))) {
+        $("#listingError").textContent = listingType === "sale" ? "Enter a valid sale price greater than zero." : "Please enter the game title.";
+        return;
+      }
+      const listing = {
+        id: `user-game-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        title,
+        platform: $("#listingPlatform").value,
+        genre: $("#listingGenre").value.trim() || (listingType === "sale" ? "Community listing · For sale" : "Community listing · Available to borrow"),
+        icon: "🎮",
+        cover: 1 + (title.length % 8),
+        rating: "New",
+        owner: user.name,
+        ownerEmail: user.email,
+        initials: user.name.trim().charAt(0).toUpperCase(),
+        listingType,
+        price
+      };
+      const listings = readStorage(storageKeys.listings, []);
+      if (writeStorage(storageKeys.listings, [listing, ...listings])) {
+        $("#listingDialog").close();
+        $("#listingForm").reset();
+        renderMyListings();
+        renderGames();
+        showToast(listingType === "sale" ? "Your game is now listed for sale." : "Your game is now available to borrow.");
+      }
+    });
+
+    $(".filters").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-filter]");
+      if (!button) return;
+      activeFilter = button.dataset.filter;
+      document.querySelectorAll(".filter").forEach((filter) => filter.classList.toggle("active", filter === button));
+      renderGames();
+    });
+    $("#searchInput").addEventListener("input", renderGames);
+    $("#writeReviewLink").addEventListener("click", (event) => { event.preventDefault(); startReview(); });
+
+    renderAuth();
+    renderReviews();
+
+
+// ==========================================
+// MY GAME COLLECTION
+// ==========================================
+
+let collectionFilter = "All";
+
+async function loadMyCollection() {
+    const user = currentUser();
+    const collectionGrid = $("#collectionGrid");
+
+
+document.querySelectorAll("[data-collection-filter]").forEach((button) => {
+    button.addEventListener("click", () => {
+        collectionFilter = button.dataset.collectionFilter;
+
+        document.querySelectorAll("[data-collection-filter]").forEach((filter) => {
+            filter.classList.toggle("active", filter === button);
+        });
+
+        loadMyCollection();
+    });
+});
+
+
+    if (!user) {
+        collectionGrid.innerHTML = "<p>Log in to view your game collection.</p>";
+        return;
+    }
+
+    collectionGrid.innerHTML = "<p>Loading your games...</p>";
+
+    try {
+        const response = await fetch(
+            `http://127.0.0.1:5000/api/collection/1`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error("Unable to load your collection.");
+        }
+
+        const collection = data.collection;
+
+        const filteredGames = collection.filter((game) =>
+            collectionFilter === "All" ||
+            game.status === collectionFilter
+        );
+
+        if (filteredGames.length === 0) {
+            collectionGrid.innerHTML =
+                "<p>Your collection is empty. Add some games!</p>";
+            return;
+        }
+
+        collectionGrid.innerHTML = filteredGames.map((game) => `
+            <article class="game-card">
+                <div class="game-info">
+                    <h3>${escapeHTML(game.title)}</h3>
+                    <p>Game ID: ${game.game_id}</p>
+                    <p>Status: ${escapeHTML(game.status)}</p>
+                </div>
+            </article>
+        `).join("");
+
+    } catch (error) {
+        console.error(error);
+        collectionGrid.innerHTML =
+            "<p>Unable to connect to your game collection.</p>";
+    }
+}
+loadMyCollection(); 
+  </script>
+</body>
+</html>
